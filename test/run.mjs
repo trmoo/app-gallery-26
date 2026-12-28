@@ -51,8 +51,8 @@ if (fs.existsSync('works/source.mjs')) lists.push((await import('../works/source
 for (const list of lists) {
   eq(new Set(list.map(w => w.id)).size, list.length);
   for (const w of list) {
-    ok(/^[a-z-]+$/.test(w.id), w.id); ok(ROOMS.some(r => r.id === w.room), w.id); ok(w.feats.length >= 1 && w.how.length >= 1 && w.shots.length >= 1 && w.made.length === 2, w.id);
-    for (const s of [w.title, w.tag, w.why, w.quote, ...w.made, ...w.how, ...w.feats.flat()]) ok(typeof s === 'string' && s.trim().length > 1, `${w.id} 빈 글`);
+    ok(/^[a-z-]+$/.test(w.id), w.id); ok(ROOMS.some(r => r.id === w.room), w.id); ok(w.feats.length >= 1 && w.how.length >= 1 && w.shots.length >= 1 && (!w.made || w.made.length === 2), w.id);
+    for (const s of [w.title, w.tag, w.why, w.quote ?? '소감 없음', w.whyHead ?? '왜 만들었나', ...(w.made ?? []), ...w.how, ...w.feats.flat()]) ok(typeof s === 'string' && s.trim().length > 1, `${w.id} 빈 글`);
     ok(!/(?<!\d)[12]\d{4}(?!\d)/.test(JSON.stringify({ ...w, url: '' })), `${w.id} 학번처럼 보이는 숫자`);
     if (w.closed) ok(w.closed.length === 2 && w.closed[0].length <= 14 && /다\.$/.test(w.closed[1]), `${w.id} 링크를 열지 않은 까닭`);
     if (w.url) { ok(/^https:\/\//.test(w.url), w.id); const q = encodeQR(w.url, { ecl: 'M' }); ok(q.size >= 21 && q.version <= 12, `${w.id} QR 이 너무 촘촘하다`); }

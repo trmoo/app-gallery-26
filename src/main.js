@@ -80,12 +80,12 @@ function work(id) {
           : h('div', { class: 'nolink' }, h('b', null, '이 작품은 화면으로만 전시합니다'), w.closed && h('p', null, w.closed[1])),
         teacher && (w.check || !w.linkOn) && h('div', { class: 'memo' }, h('b', null, '선생님만 보이는 메모'), h('p', null, w.check || '살필 것이 없습니다.'), !w.linkOn && h('p', null, `공개본에서는 [직접 써 보기]와 QR 코드 대신 이 설명이 나옵니다. “${w.closed ? w.closed[1] : '이 작품은 화면으로만 전시합니다'}”`)))),
     h('div', { class: 'story' },
-      h('section', null, h('h2', null, '왜 만들었나'), h('p', null, w.why)),
-      h('section', null, h('h2', null, w.made[0]), h('p', null, w.made[1])),
+      h('section', null, h('h2', null, w.whyHead || '왜 만들었나'), h('p', null, w.why)),
+      w.made && h('section', null, h('h2', null, w.made[0]), h('p', null, w.made[1])),
       h('section', { class: 'wide' }, h('h2', null, '할 수 있는 일'), h('dl', { class: 'feats' }, w.feats.map(([a, b]) => h('div', null, h('dt', null, a), h('dd', null, b))))),
       h('section', null, h('h2', null, '써 보는 법'), h('ol', null, w.how.map(s => h('li', null, s)))),
       w.next && h('section', null, h('h2', null, '다음에 하고 싶은 것'), h('p', null, w.next)),
-      h('blockquote', { class: 'wide' }, h('p', null, `“${w.quote}”`), h('footer', null, `${w.by} 학생의 소감에서`))),
+      w.quote && h('blockquote', { class: 'wide' }, h('p', null, `“${w.quote}”`), h('footer', null, `${w.by} 학생의 소감에서`))),
     inOrder.length > 1 && h('nav', { class: 'near', 'aria-label': '옆 작품' }, near(-1, '이전 작품'), near(1, '다음 작품'))), zoom);
   scrollTo(0, 0);
 }

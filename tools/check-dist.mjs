@@ -27,7 +27,7 @@ if (fs.existsSync('works')) {
   for (const l of ledger) for (const s of [l.sid, l.name]) must(!html.includes(s), `실명이나 학번이 들어 있다 (${l.id})`);
   for (const w of removed) for (const s of [w.title, w.why, w.quote, w.url, w.shots[0][0]]) must(!html.includes(s) && !shots.includes(s + '.webp'), `전시에서 뺀 작품이 들어 있다: ${w.id}`);
   if (!teacher) for (const w of all) {
-    if (!w.consent) for (const s of [w.title, w.why, w.quote, w.shots[0][0]]) must(!html.includes(s) && !shots.includes(s + '.webp'), `동의 전 작품이 새었다: ${w.id}`);
+    if (!w.consent) for (const s of [w.title, w.why, w.quote, w.shots[0][0]].filter(Boolean)) must(!html.includes(s) && !shots.includes(s + '.webp'), `동의 전 작품이 새었다: ${w.id}`);
     if (!w.linkOn) must(!html.includes(w.url), `공개하지 않기로 한 주소가 들어 있다: ${w.id}`);
     if (w.consent) must(html.includes(w.title), `동의한 작품이 빠졌다: ${w.id}`);
   }
