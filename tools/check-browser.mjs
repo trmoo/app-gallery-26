@@ -77,6 +77,7 @@ for (const [w, h] of [[1280, 800], [1920, 1080], [390, 844]].filter((_, i) => St
       await go('#/work/' + id);
       const t = await look(`${id} ${w}`); ok(t.includes('왜 만들었나'), `${id}: 내용이 없다`);
       const want = card[id].flatMap(u => [u, u]).join(); ok((await links('.try a')).join() === want, `${id}: 작품 화면의 버튼·QR 주소`);
+      ok(card[id].length || (await page.$eval('.nolink', e => e.innerText)).includes('화면으로만 전시'), `${id}: 링크를 열지 않은 까닭`);
       if (id === ids[0]) await shot(`work-${w}`);
     }
     await go('#/tv');

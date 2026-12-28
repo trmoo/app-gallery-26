@@ -26,6 +26,8 @@ assert.throws(() => readLedger(Buffer.from('학번,이름\n1,2')), /전시 동�
 // ③ 공개 목록 — 동의한 작품만, 링크는 따로
 const L = buildLists([W('a'), W('b'), W('c'), W('d'), W('e')], book('a,99901,홍길동,,O,O,홍**,', 'b,99902,김철수,,O,,별명,', 'c,99903,이영희,,,O,이**,', 'd,99904,박민수,,O,O,민수,메모'));
 eq(L.open.map(w => w.id), ['a', 'b', 'd']); eq(L.open.map(w => w.url), ['https://example.com/a', undefined, 'https://example.com/d']);
+const S = buildLists([{ ...W('a'), closed: ['짧게', '길게'] }, { ...W('b'), closed: ['짧게', '길게'] }], book('a,99901,홍길동,,O,O,,', 'b,99902,김철수,,O,,,')).open;
+eq(S.map(w => [!!w.url, !!w.closed]), [[true, false], [false, true]], '까닭은 링크를 열지 않은 작품에만 붙는다');
 eq(L.open.map(w => w.by), ['홍**', '별명', '박**'], '보일 이름에 실명이 있으면 가린다');
 for (const w of L.open) for (const k of ['consent', 'linkOn', 'check', 'sid', 'name']) ok(!(k in w), `공개 목록에 ${k}`);
 ok(L.warn.some(m => m.includes('앱 e')) && L.warn.some(m => m.includes('앱 c')) && L.warn.some(m => m.includes('메모')));
@@ -52,6 +54,7 @@ for (const list of lists) {
     ok(/^[a-z-]+$/.test(w.id), w.id); ok(ROOMS.some(r => r.id === w.room), w.id); ok(w.feats.length >= 1 && w.how.length >= 1 && w.shots.length >= 1 && w.made.length === 2, w.id);
     for (const s of [w.title, w.tag, w.why, w.quote, ...w.made, ...w.how, ...w.feats.flat()]) ok(typeof s === 'string' && s.trim().length > 1, `${w.id} 빈 글`);
     ok(!/(?<!\d)[12]\d{4}(?!\d)/.test(JSON.stringify({ ...w, url: '' })), `${w.id} 학번처럼 보이는 숫자`);
+    if (w.closed) ok(w.closed.length === 2 && w.closed[0].length <= 14 && /다\.$/.test(w.closed[1]), `${w.id} 링크를 열지 않은 까닭`);
     if (w.url) { ok(/^https:\/\//.test(w.url), w.id); const q = encodeQR(w.url, { ecl: 'M' }); ok(q.size >= 21 && q.version <= 12, `${w.id} QR 이 너무 촘촘하다`); }
   }
 }

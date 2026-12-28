@@ -51,6 +51,6 @@ export function buildLists(works, ledger, removed = []) {
     if (linkOn && l.check) warn.push(`「${w.title}」 의 링크를 공개합니다. 다시 살필 것: ${l.check}`);
     return { ...w, by, consent, linkOn, check: l.check || '' };
   });
-  const open = all.filter(w => w.consent).map(({ consent, linkOn, check, url, ...w }) => (linkOn ? { ...w, url } : w));
+  const open = all.filter(w => w.consent).map(({ consent, linkOn, check, url, closed, ...w }) => (linkOn ? { ...w, url } : closed ? { ...w, closed } : w)); // closed = 링크를 열지 않은 까닭 [짧게, 길게]
   return { all, open, warn };
 }

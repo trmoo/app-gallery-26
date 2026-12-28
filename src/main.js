@@ -40,7 +40,7 @@ function gallery() {
         h('header', null, h('p', null, `제${r.no}전시실`), h('h2', null, dot(r.id), r.name)),
         h('ul', null, list.map(w => h('li', { class: w.url ? 'can' : '' }, h('a', { href: `#/work/${w.id}`, class: 'piece' },
           h('span', { class: 'frame' }, pic(w, 0, { loading: 'lazy', width: 1280, height: 800 })),
-          h('span', { class: 'plate' }, h('strong', null, w.title, mark(w)), h('span', null, w.tag), h('small', null, w.by))),
+          h('span', { class: 'plate' }, h('strong', null, w.title, mark(w)), h('span', null, w.tag), h('small', null, w.by), !w.url && h('small', { class: 'shut' }, `화면으로만 전시${w.closed ? ` (${w.closed[0]})` : ''}`))),
           w.url && open(w, { class: 'open', 'aria-label': `${w.title} 직접 써 보기` })))))));
     if (!shown.length) put(wall, works.length
       ? h('div', { class: 'empty' }, h('p', null, '찾는 작품이 없습니다.'), h('button', { type: 'button', class: 'btn', onclick: () => { state.q = ''; state.room = 'all'; find.value = ''; draw(); } }, '전체 작품 보기'))
@@ -77,8 +77,8 @@ function work(id) {
         h('p', { class: 'where' }, dot(r.id), `제${r.no}전시실 ${r.name}`), h('h1', null, w.title, mark(w)), h('p', { class: 'tag' }, w.tag),
         h('dl', { class: 'facts' }, h('div', null, h('dt', null, '만든 학생'), h('dd', null, w.by)), h('div', null, h('dt', null, '쓴 도구'), h('dd', null, w.tools.join(', ')))),
         w.url ? h('div', { class: 'try' }, h('div', null, open(w), h('p', null, '누르면 새 창에서 열립니다. 다른 휴대폰에서 열 때는 QR 코드를 찍으세요.')), qr(w))
-          : h('p', { class: 'nolink' }, '이 작품은 화면으로만 전시합니다.'),
-        teacher && (w.check || !w.linkOn) && h('div', { class: 'memo' }, h('b', null, '선생님만 보이는 메모'), h('p', null, w.check || '살필 것이 없습니다.'), !w.linkOn && h('p', null, '링크 공개 동의 전이라, 공개본에서는 [직접 써 보기]와 QR 코드가 나오지 않습니다.')))),
+          : h('div', { class: 'nolink' }, h('b', null, '이 작품은 화면으로만 전시합니다'), w.closed && h('p', null, w.closed[1])),
+        teacher && (w.check || !w.linkOn) && h('div', { class: 'memo' }, h('b', null, '선생님만 보이는 메모'), h('p', null, w.check || '살필 것이 없습니다.'), !w.linkOn && h('p', null, `공개본에서는 [직접 써 보기]와 QR 코드 대신 이 설명이 나옵니다. “${w.closed ? w.closed[1] : '이 작품은 화면으로만 전시합니다'}”`)))),
     h('div', { class: 'story' },
       h('section', null, h('h2', null, '왜 만들었나'), h('p', null, w.why)),
       h('section', null, h('h2', null, w.made[0]), h('p', null, w.made[1])),
@@ -109,6 +109,7 @@ function tv() {
     stage.replaceChildren(h('div', { class: 'spot' }, h('div', { class: 'frame' }, imgs)),
       h('div', { class: 'talk' }, h('p', { class: 'where' }, dot(r.id), `제${r.no}전시실 ${r.name}`), h('h1', null, w.title), h('p', { class: 'tag' }, w.tag),
         h('ul', null, w.feats.slice(0, 3).map(f => h('li', null, f[0]))), h('p', { class: 'by' }, `${w.by} 학생`),
+        !w.url && h('p', { class: 'shut' }, w.closed ? w.closed[1] : '이 작품은 화면으로만 전시합니다.'),
         w.url && h('div', { class: 'scan' }, qr(w, { onclick: hold }), h('div', null, open(w, { onclick: hold }), h('p', null, '버튼을 누르거나 휴대폰으로 QR 코드를 찍으세요')))));
     no.textContent = `${i + 1} / ${inOrder.length}`;
     pause.textContent = play ? '멈추기' : '이어 보기';
