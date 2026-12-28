@@ -1,0 +1,40 @@
+# 앱 전시회 — © 2026 티쳐무 · 모든 권리 보유
+name: 빌드하고 GitHub Pages 에 올리기
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      # 학생 실명이 든 폴더가 저장소에 섞여 들어오면 여기서 멈춘다
+      - run: if [ -e works ] || [ -e "선생님-미리보기" ]; then echo "올리면 안 되는 폴더가 들어 있다"; exit 1; fi
+      - run: npm test
+      - run: npm run check:src
+      - run: npm run build
+      - run: npm run check:browser -- dist
+        env: { CHROME: /usr/bin/google-chrome }
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: dist }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

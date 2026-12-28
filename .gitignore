@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.vite/
+.claude/
+CLAUDE.md
+
+# 학생 실명·동의 여부·동의 전 작품이 들어 있다. 절대 올리지 않는다.
+works/
+선생님-미리보기/
+*.csv
+*.xlsx

@@ -1,0 +1,25 @@
+{
+  "name": "app-gallery",
+  "version": "1.0.0",
+  "description": "학생이 직접 만든 앱을 전시하는 사이트",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/sync.mjs && vite --open",
+    "start:public": "node tools/sync.mjs && vite --mode public --open",
+    "capture": "node tools/capture.mjs",
+    "sync": "node tools/sync.mjs",
+    "test": "node test/run.mjs",
+    "check:src": "node tools/check-src.mjs",
+    "check:browser": "node tools/check-browser.mjs",
+    "build": "node tools/sync.mjs && vite build && node tools/check-dist.mjs",
+    "build:teacher": "node tools/sync.mjs && vite build --mode teacher && node tools/check-dist.mjs --teacher",
+    "dev": "node tools/sync.mjs && vite"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.43.1",
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}
