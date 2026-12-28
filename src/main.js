@@ -13,6 +13,9 @@ let leave = () => {}; // 화면을 떠날 때 할 일(타이머·키보드 걷�
 
 const pic = (w, i = 0, extra = {}) => h('img', { src: `./shots/${w.shots[i][0]}.webp`, alt: `${w.title} 화면. ${w.shots[i][1]}`, decoding: 'async', ...extra });
 const mark = w => teacher && !w.consent && h('span', { class: 'wait' }, '동의 전');
+// 앱을 여는 길 둘: 눌러서 여는 [직접 써 보기] 와 QR 코드(이것도 누르면 열린다)
+const open = (w, extra = {}) => h('a', { class: 'btn main', href: w.url, target: '_blank', rel: 'noopener noreferrer', ...extra }, '직접 써 보기');
+const qr = (w, extra = {}) => h('a', { class: 'qrlink', href: w.url, target: '_blank', rel: 'noopener noreferrer', tabindex: '-1', title: '눌러도 열립니다', ...extra }, qrSvg(w.url, `${w.title} 주소 QR 코드`));
 const dot = id => h('i', { class: `dot ${id}`, 'aria-hidden': 'true' });
 
 // ───────── 전시장 ─────────
@@ -35,9 +38,10 @@ function gallery() {
     wall.replaceChildren(...ROOMS.map(r => [r, shown.filter(w => w.room === r.id)]).filter(([, list]) => list.length).map(([r, list]) =>
       h('section', { class: 'room', 'aria-label': `제${r.no}전시실 ${r.name}` },
         h('header', null, h('p', null, `제${r.no}전시실`), h('h2', null, dot(r.id), r.name)),
-        h('ul', null, list.map(w => h('li', null, h('a', { href: `#/work/${w.id}`, class: 'piece' },
+        h('ul', null, list.map(w => h('li', { class: w.url ? 'can' : '' }, h('a', { href: `#/work/${w.id}`, class: 'piece' },
           h('span', { class: 'frame' }, pic(w, 0, { loading: 'lazy', width: 1280, height: 800 })),
-          h('span', { class: 'plate' }, h('strong', null, w.title, mark(w)), h('span', null, w.tag), h('small', null, w.by)))))))));
+          h('span', { class: 'plate' }, h('strong', null, w.title, mark(w)), h('span', null, w.tag), h('small', null, w.by))),
+          w.url && open(w, { class: 'open', 'aria-label': `${w.title} 직접 써 보기` })))))));
     if (!shown.length) put(wall, works.length
       ? h('div', { class: 'empty' }, h('p', null, '찾는 작품이 없습니다.'), h('button', { type: 'button', class: 'btn', onclick: () => { state.q = ''; state.room = 'all'; find.value = ''; draw(); } }, '전체 작품 보기'))
       : h('div', { class: 'empty' }, h('p', null, '전시를 준비하고 있습니다. 작품은 만든 학생의 동의를 받은 뒤에 걸립니다.')));
@@ -72,7 +76,7 @@ function work(id) {
       h('div', { class: 'label' },
         h('p', { class: 'where' }, dot(r.id), `제${r.no}전시실 ${r.name}`), h('h1', null, w.title, mark(w)), h('p', { class: 'tag' }, w.tag),
         h('dl', { class: 'facts' }, h('div', null, h('dt', null, '만든 학생'), h('dd', null, w.by)), h('div', null, h('dt', null, '쓴 도구'), h('dd', null, w.tools.join(', ')))),
-        w.url ? h('div', { class: 'try' }, h('div', null, h('a', { class: 'btn main', href: w.url, target: '_blank', rel: 'noopener noreferrer' }, '직접 써 보기'), h('p', null, '새 창에서 열립니다. 휴대폰은 QR 코드를 찍으세요.')), qrSvg(w.url, `${w.title} 주소 QR 코드`))
+        w.url ? h('div', { class: 'try' }, h('div', null, open(w), h('p', null, '누르면 새 창에서 열립니다. 다른 휴대폰에서 열 때는 QR 코드를 찍으세요.')), qr(w))
           : h('p', { class: 'nolink' }, '이 작품은 화면으로만 전시합니다.'),
         teacher && (w.check || !w.linkOn) && h('div', { class: 'memo' }, h('b', null, '선생님만 보이는 메모'), h('p', null, w.check || '살필 것이 없습니다.'), !w.linkOn && h('p', null, '링크 공개 동의 전이라, 공개본에서는 [직접 써 보기]와 QR 코드가 나오지 않습니다.')))),
     h('div', { class: 'story' },
@@ -97,6 +101,7 @@ function tv() {
   const pause = h('button', { type: 'button', onclick: () => { play = !play; draw(); } });
   const go = d => { i = (i + d + inOrder.length) % inOrder.length; draw(); };
   const full = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});
+  const hold = () => setTimeout(() => { play = false; draw(); }); // 앱을 써 보는 동안 다른 작품으로 넘어가지 않게 멈춘다
   function draw() {
     timers.forEach(clearTimeout); timers = [];
     const w = inOrder[i]; const r = room(w.room);
@@ -104,7 +109,7 @@ function tv() {
     stage.replaceChildren(h('div', { class: 'spot' }, h('div', { class: 'frame' }, imgs)),
       h('div', { class: 'talk' }, h('p', { class: 'where' }, dot(r.id), `제${r.no}전시실 ${r.name}`), h('h1', null, w.title), h('p', { class: 'tag' }, w.tag),
         h('ul', null, w.feats.slice(0, 3).map(f => h('li', null, f[0]))), h('p', { class: 'by' }, `${w.by} 학생`),
-        w.url && h('div', { class: 'scan' }, qrSvg(w.url, '작품 주소 QR 코드'), h('p', null, '휴대폰으로 찍어', h('br'), '직접 써 보세요'))));
+        w.url && h('div', { class: 'scan' }, qr(w, { onclick: hold }), h('div', null, open(w, { onclick: hold }), h('p', null, '버튼을 누르거나 휴대폰으로 QR 코드를 찍으세요')))));
     no.textContent = `${i + 1} / ${inOrder.length}`;
     pause.textContent = play ? '멈추기' : '이어 보기';
     bar.replaceChildren(h('i', { style: `animation-duration:${SHOW}ms`, class: play ? 'run' : '' }));
